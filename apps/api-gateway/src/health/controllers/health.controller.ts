@@ -14,7 +14,7 @@ import {
   SUBSCRIPTION_SERVICE,
   USER_SERVICE,
 } from '@app/contracts';
-import { InternalServiceHealthIndicator } from '../indicators/internal-service.health';
+import { InternalServiceHealthIndicator } from '@app/common';
 
 /**
  * Public readiness endpoint. Fans the HEALTH_PATTERN out to every microservice

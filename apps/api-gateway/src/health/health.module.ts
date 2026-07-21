@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TerminusModule } from '@nestjs/terminus';
-import { RabbitmqModule } from '@app/common';
+import { InternalServiceHealthIndicator, RabbitmqModule } from '@app/common';
 import {
   AI_SERVICE,
   ASSESSMENT_SERVICE,
@@ -10,7 +10,6 @@ import {
   USER_SERVICE,
 } from '@app/contracts';
 import { HealthController } from './controllers/health.controller';
-import { InternalServiceHealthIndicator } from './indicators/internal-service.health';
 
 /**
  * Registers a client to every microservice queue so the health controller can
