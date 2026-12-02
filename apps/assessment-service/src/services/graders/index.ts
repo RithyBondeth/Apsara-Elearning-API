@@ -40,9 +40,22 @@ interface Pair {
 const spec = (question: GradableQuestion): Record<string, unknown> =>
   (question.correctAnswer as Record<string, unknown>) ?? {};
 
+// Zero-width characters that some Khmer keyboards and editors insert between
+// words. They are invisible, so an answer that looks identical must still match.
+const INVISIBLE = /[\u200B-\u200D\u2060\uFEFF]/g;
+// Subscript ដ (្ដ) and subscript ត (្ត) render the same and both spellings are
+// in common use (កណ្ដាល / កណ្តាល), so they compare as one letter.
+const COENG_DA = /\u17D2\u178A/g;
+const COENG_TA = '\u17D2\u178F';
+
 const normalizeText = (value: string, caseSensitive: boolean): string => {
-  const trimmed = value.trim().replace(/\s+/g, ' ');
-  return caseSensitive ? trimmed : trimmed.toLowerCase();
+  const cleaned = value
+    .normalize('NFC')
+    .replace(INVISIBLE, '')
+    .replace(COENG_DA, COENG_TA)
+    .trim()
+    .replace(/\s+/g, ' ');
+  return caseSensitive ? cleaned : cleaned.toLowerCase();
 };
 
 const toBool = (value: unknown): boolean | undefined => {

@@ -2131,7 +2131,7 @@ $$
     },
     {
       title: 'បច្ចេកទេសអាំងតេក្រាល៖ ជំនួស និងដោយផ្នែក',
-      slug: 'adv-integration-by-parts',
+      slug: 'adv-integration-techniques',
       minutes: 50,
       content: `## អាំងតេក្រាល​ដោយ​ការ​ជំនួស
 
