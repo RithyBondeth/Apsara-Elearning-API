@@ -47,7 +47,7 @@ describe('seed:content', () => {
       'math-basic',
     ]);
     expect(courses.every((c) => c.published)).toBe(true);
-    expect(await count('lessons')).toBe(167);
+    expect(await count('lessons')).toBe(199);
     expect(await count('quiz_questions')).toBeGreaterThan(0);
     expect(await count('users')).toBe(0);
     expect(await count('grade_levels')).toBe(12);

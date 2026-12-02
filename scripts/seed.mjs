@@ -7,7 +7,7 @@ import bcrypt from 'bcrypt';
 import { MATH_GRADE_12_ADVANCED } from './content/math-grade-12-advanced.mjs';
 import { MATH_GRADE_12_BASIC } from './content/math-grade-12-basic.mjs';
 import { BIOLOGY_GRADE_12 } from './content/biology-grade-12.mjs';
-import { CHEMISTRY_GRADE_12 } from './content/chemistry-grade-12.mjs';
+import { CHEMISTRY_GRADE_12 } from './content/chemistry-grade-12/index.mjs';
 import { KHMER_LITERATURE_GRADE_12 } from './content/khmer-literature-grade-12/index.mjs';
 import { SUBSCRIPTION_PLANS } from './content/subscription-plans.mjs';
 import { seedSubscriptionPlans } from './lib/seed-subscription-plans.mjs';
