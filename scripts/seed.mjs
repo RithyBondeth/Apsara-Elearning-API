@@ -8,6 +8,7 @@ import { MATH_GRADE_12_ADVANCED } from './content/math-grade-12-advanced.mjs';
 import { MATH_GRADE_12_BASIC } from './content/math-grade-12-basic.mjs';
 import { BIOLOGY_GRADE_12 } from './content/biology-grade-12.mjs';
 import { CHEMISTRY_GRADE_12 } from './content/chemistry-grade-12.mjs';
+import { KHMER_LITERATURE_GRADE_12 } from './content/khmer-literature-grade-12/index.mjs';
 import { SUBSCRIPTION_PLANS } from './content/subscription-plans.mjs';
 import { seedSubscriptionPlans } from './lib/seed-subscription-plans.mjs';
 import {
@@ -83,6 +84,7 @@ const DEMO_COURSE_SLUGS = [
   'math-basic',
   'biology',
   'chemistry',
+  'khmer-literature',
   'english',
   'python',
   'react',
@@ -268,7 +270,7 @@ async function seed() {
   await sql`
     INSERT INTO quiz_questions (quiz_id, type, question, correct_answer, explanation, points, "order")
     VALUES (${quiz.id}, 'numeric', 'What does 12 / 8 evaluate to in JavaScript?',
-            ${JSON.stringify({ value: 1.5, tolerance: 0.01 })}::jsonb,
+            ${sql.json({ value: 1.5, tolerance: 0.01 })},
             'JavaScript division returns a float, not an integer.', 2, 1)`;
 
   console.log('Creating coding challenge…');
@@ -327,6 +329,16 @@ async function seed() {
   console.log(
     `  ${chemistryCounts.modules} modules, ${chemistryCounts.lessons} lessons, ` +
       `${chemistryCounts.quizzes} quizzes, ${chemistryCounts.questions} questions.`,
+  );
+
+  console.log('Creating Grade 12 Khmer Literature (អក្សរសាស្ត្រខ្មែរ)…');
+  const khmerCounts = await createFullCourse(sql, KHMER_LITERATURE_GRADE_12, {
+    subjectId: subjectIds[KHMER_LITERATURE_GRADE_12.subjectSlug],
+    gradeLevelId: gradeIds[KHMER_LITERATURE_GRADE_12.grade],
+  });
+  console.log(
+    `  ${khmerCounts.modules} modules, ${khmerCounts.lessons} lessons, ` +
+      `${khmerCounts.quizzes} quizzes, ${khmerCounts.questions} questions.`,
   );
 
   console.log('Creating catalog demo courses (k12 + programming)…');
@@ -388,7 +400,7 @@ async function seed() {
       },
       {
         title: 'Functions',
-        slug: 'functions',
+        slug: 'python-functions',
         minutes: 20,
         content: '# Functions\n\ndef and return…',
       },
@@ -536,6 +548,13 @@ async function seed() {
   console.log(
     `                            ${chemistryCounts.modules} modules / ${chemistryCounts.lessons} lessons / ` +
       `${chemistryCounts.quizzes} quizzes / ${chemistryCounts.questions} questions.`,
+  );
+  console.log(
+    `    "${KHMER_LITERATURE_GRADE_12.title}" — K–12, Grade 12, Khmer Language (Khmer).`,
+  );
+  console.log(
+    `                            ${khmerCounts.modules} modules / ${khmerCounts.lessons} lessons / ` +
+      `${khmerCounts.quizzes} quizzes / ${khmerCounts.questions} questions.`,
   );
   console.log(`    "English"              — K–12, Grade 12, English.`);
   console.log(
