@@ -156,6 +156,44 @@ describe('gradeAnswer', () => {
       expect(grade(q, { text: 'let' })).toMatchObject({ isCorrect: false });
     });
 
+    it('ignores zero-width spaces on either side', () => {
+      const plain = question({
+        type: 'fill_blank',
+        correctAnswer: { accepted: ['ផ្លែឈើ'] },
+      });
+      const spaced = question({
+        type: 'fill_blank',
+        correctAnswer: { accepted: ['ផ្លែ\u200Bឈើ'] },
+      });
+      expect(grade(plain, { text: 'ផ្លែ\u200Bឈើ' })).toMatchObject({
+        isCorrect: true,
+      });
+      expect(grade(spaced, { text: 'ផ្លែឈើ' })).toMatchObject({
+        isCorrect: true,
+      });
+    });
+
+    it('treats subscript ដ and subscript ត as the same letter', () => {
+      const kh = question({
+        type: 'fill_blank',
+        correctAnswer: { accepted: ['ពាក់កណ\u17D2\u178Aាល'] }, // subscript ដ
+      });
+      expect(grade(kh, { text: 'ពាក់កណ\u17D2\u178Fាល' })).toMatchObject({
+        isCorrect: true,
+      });
+      expect(grade(kh, { text: 'ពាក់កណ\u17D2\u178Aាល' })).toMatchObject({
+        isCorrect: true,
+      });
+    });
+
+    it('still rejects a different Khmer word', () => {
+      const kh = question({
+        type: 'fill_blank',
+        correctAnswer: { accepted: ['ផ្លែឈើ'] },
+      });
+      expect(grade(kh, { text: 'ផ្លែ' })).toMatchObject({ isCorrect: false });
+    });
+
     it('flags short_answer with no accepted list for review', () => {
       const manual = question({ type: 'short_answer' });
       expect(grade(manual, { text: 'anything' })).toEqual({
