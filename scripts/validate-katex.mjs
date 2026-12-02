@@ -13,7 +13,10 @@ const { MATH_GRADE_12_ADVANCED } =
 const { MATH_GRADE_12_BASIC } =
   await import('./content/math-grade-12-basic.mjs');
 const { BIOLOGY_GRADE_12 } = await import('./content/biology-grade-12.mjs');
-const { CHEMISTRY_GRADE_12 } = await import('./content/chemistry-grade-12.mjs');
+const { CHEMISTRY_GRADE_12 } =
+  await import('./content/chemistry-grade-12/index.mjs');
+const { KHMER_LITERATURE_GRADE_12 } =
+  await import('./content/khmer-literature-grade-12/index.mjs');
 
 /** Pulls display then inline snippets out of a markdown/plain string. */
 function extractMath(text) {
@@ -66,6 +69,7 @@ for (const course of [
   MATH_GRADE_12_BASIC,
   BIOLOGY_GRADE_12,
   CHEMISTRY_GRADE_12,
+  KHMER_LITERATURE_GRADE_12,
 ]) {
   for (const mod of course.modules) {
     for (const lesson of mod.lessons) {

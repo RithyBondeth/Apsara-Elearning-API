@@ -4,7 +4,8 @@
 import { MATH_GRADE_12_ADVANCED } from '../content/math-grade-12-advanced.mjs';
 import { MATH_GRADE_12_BASIC } from '../content/math-grade-12-basic.mjs';
 import { BIOLOGY_GRADE_12 } from '../content/biology-grade-12.mjs';
-import { CHEMISTRY_GRADE_12 } from '../content/chemistry-grade-12.mjs';
+import { CHEMISTRY_GRADE_12 } from '../content/chemistry-grade-12/index.mjs';
+import { KHMER_LITERATURE_GRADE_12 } from '../content/khmer-literature-grade-12/index.mjs';
 
 /** The authored Grade 12 curricula in scripts/content/, in catalog order. */
 export const GRADE_12_CURRICULA = [
@@ -12,6 +13,7 @@ export const GRADE_12_CURRICULA = [
   MATH_GRADE_12_BASIC,
   BIOLOGY_GRADE_12,
   CHEMISTRY_GRADE_12,
+  KHMER_LITERATURE_GRADE_12,
 ];
 
 // Cambodia's K–12 structure: primary 1–6, lower secondary 7–9, upper secondary 10–12.
@@ -131,11 +133,13 @@ export async function createFullCourse(
 
       let questionOrder = 0;
       for (const q of questions) {
+        // sql.json sends the object as JSON once. JSON.stringify + ::jsonb would
+        // store a JSON *string*, which the graders can't read.
         const [questionRow] = await sql`
           INSERT INTO quiz_questions (quiz_id, type, question, correct_answer,
                                       explanation, points, "order")
           VALUES (${quizRow.id}, ${q.type}, ${q.question},
-                  ${q.correctAnswer ? JSON.stringify(q.correctAnswer) : null}::jsonb,
+                  ${q.correctAnswer ? sql.json(q.correctAnswer) : null},
                   ${q.explanation ?? null}, ${q.points ?? 1}, ${questionOrder})
           RETURNING id`;
         counts.questions++;
