@@ -7,6 +7,7 @@ import { BIOLOGY_GRADE_12 } from '../content/biology-grade-12.mjs';
 import { CHEMISTRY_GRADE_12 } from '../content/chemistry-grade-12/index.mjs';
 import { KHMER_LITERATURE_GRADE_12 } from '../content/khmer-literature-grade-12/index.mjs';
 import { PHYSICS_GRADE_12 } from '../content/physics-grade-12/index.mjs';
+import { HISTORY_GRADE_12 } from '../content/history-grade-12/index.mjs';
 
 /** The authored Grade 12 curricula in scripts/content/, in catalog order. */
 export const GRADE_12_CURRICULA = [
@@ -16,6 +17,7 @@ export const GRADE_12_CURRICULA = [
   CHEMISTRY_GRADE_12,
   KHMER_LITERATURE_GRADE_12,
   PHYSICS_GRADE_12,
+  HISTORY_GRADE_12,
 ];
 
 // Cambodia's K–12 structure: primary 1–6, lower secondary 7–9, upper secondary 10–12.
