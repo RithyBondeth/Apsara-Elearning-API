@@ -1,54 +1,12 @@
-// Course content shared by the dev seed (scripts/seed.mjs) and the
+// Database writers shared by the dev seed (scripts/seed.mjs) and the
 // production import (scripts/seed-content.mjs): the K–12 reference data the
-// courses are placed on, and the writer for a full authored course.
-import { MATH_GRADE_12_ADVANCED } from '../content/math-grade-12-advanced.mjs';
-import { MATH_GRADE_12_BASIC } from '../content/math-grade-12-basic.mjs';
-import { BIOLOGY_GRADE_12 } from '../content/biology-grade-12.mjs';
-import { CHEMISTRY_GRADE_12 } from '../content/chemistry-grade-12/index.mjs';
-import { KHMER_LITERATURE_GRADE_12 } from '../content/khmer-literature-grade-12/index.mjs';
-import { PHYSICS_GRADE_12 } from '../content/physics-grade-12/index.mjs';
-import { HISTORY_GRADE_12 } from '../content/history-grade-12/index.mjs';
-
-/** The authored Grade 12 curricula in scripts/content/, in catalog order. */
-export const GRADE_12_CURRICULA = [
-  MATH_GRADE_12_ADVANCED,
-  MATH_GRADE_12_BASIC,
-  BIOLOGY_GRADE_12,
-  CHEMISTRY_GRADE_12,
-  KHMER_LITERATURE_GRADE_12,
-  PHYSICS_GRADE_12,
-  HISTORY_GRADE_12,
-];
+// courses are placed on, and the writer for a full authored course. The data
+// itself lives in scripts/content/ (catalog.mjs lists every course).
+import { KHMER_NUMERALS, SUBJECTS } from '../content/catalog.mjs';
 
 // Cambodia's K–12 structure: primary 1–6, lower secondary 7–9, upper secondary 10–12.
-const KHMER_NUMERALS = [
-  '១',
-  '២',
-  '៣',
-  '៤',
-  '៥',
-  '៦',
-  '៧',
-  '៨',
-  '៩',
-  '១០',
-  '១១',
-  '១២',
-];
 const stageFor = (grade) =>
   grade <= 6 ? 'primary' : grade <= 9 ? 'lower_secondary' : 'upper_secondary';
-
-export const SUBJECTS = [
-  ['Mathematics', 'គណិតវិទ្យា', 'mathematics', 'calculator'],
-  ['Khmer Language', 'ភាសាខ្មែរ', 'khmer-language', 'book-open'],
-  ['English', 'ភាសាអង់គ្លេស', 'english', 'languages'],
-  ['Physics', 'រូបវិទ្យា', 'physics', 'atom'],
-  ['Chemistry', 'គីមីវិទ្យា', 'chemistry', 'flask-conical'],
-  ['Biology', 'ជីវវិទ្យា', 'biology', 'leaf'],
-  ['History', 'ប្រវត្តិវិទ្យា', 'history', 'landmark'],
-  ['Geography', 'ភូមិវិទ្យា', 'geography', 'globe'],
-  ['Information Technology', 'ព័ត៌មានវិទ្យា', 'information-technology', 'code'],
-];
 
 export async function seedGradeLevels(sql) {
   const ids = {};
@@ -83,7 +41,7 @@ export async function seedSubjects(sql) {
 }
 
 /** A full authored course: many modules, each with lessons, each lesson
- *  optionally carrying a quiz. Takes the curriculum objects in scripts/content/.
+ *  optionally carrying a quiz. Takes a curriculum object from GRADE_12_CURRICULA.
  *  Returns counts so the summary can report what actually landed.
  *
  *  `sql` may be a transaction (`sql.begin`), so a course lands whole or not

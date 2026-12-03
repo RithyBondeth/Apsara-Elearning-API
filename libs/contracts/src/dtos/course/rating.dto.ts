@@ -20,7 +20,7 @@ export const FEATURED_REVIEWS_LIMIT = 6;
 /** Moderation list size — written reviews only, newest first. */
 export const ADMIN_REVIEWS_LIMIT = 200;
 /**
- * Seeded demo accounts use this email domain (see scripts/seed.mjs). In
+ * Seeded demo accounts use this email domain (see scripts/demo/users.mjs). In
  * production they are excluded from every public review figure, so demo data
  * can never reach real visitors even if it was seeded by mistake.
  */

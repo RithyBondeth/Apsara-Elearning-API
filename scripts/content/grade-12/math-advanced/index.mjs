@@ -1,0 +1,47 @@
+// Grade 12 Mathematics — ADVANCED track (គណិតវិទ្យា កម្រិតខ្ពស់), Khmer only.
+//
+// This rebuilds the Advanced (កម្រិតខ្ពស់) Grade 12 course to follow the official
+// MoEYS Advanced Mathematics Grade 12 textbook exactly (9 chapters):
+//
+//   ជំពូក១ លីមីតនៃស៊្វីត                → ស៊្វីត · លីមីត · ស៊្វីតធរណីមាត្រ
+//   ជំពូក២ ដេរីវេនៃអនុគមន៍             → ដេរីវេ · អនុវត្តន៍
+//   ជំពូក៣ អថេរភាព និងក្រាប            → អនុគមន៍អសនិទាន · ត្រីកោណមាត្រច្រាស
+//   ជំពូក៤ អាំងតេក្រាលកំណត់            → អាំងតេក្រាល · មាឌ និងប្រវែងធ្នូ
+//   ជំពូក៥ សមីការឌីផេរ៉ង់ស្យែល         → ដឺក្រេទី១ · ដឺក្រេទី២
+//   ជំពូក៦ បំណែងចែកប្រូបាប             → បំណែងចែក · ទ្វេ · ណរម៉ាល់
+//   ជំពូក៧ វ៉ិចទ័រក្នុងលំហ              → ផលគុណស្កាលែr · ផលគុណវ៉ិចទ័រ
+//   ជំពូក៨ ភាពចែកដាច់                  → វិធីអឺគ្លីត · ចំនួនបឋម · GCD/LCM
+//   ជំពូក៩ សមីការប៉ារ៉ាម៉ែត្រ           → ប៉ារ៉ាម៉ែត្រ · កូអរដោនេប៉ូឡែ
+//
+// Conventions match ../math-basic:
+//  * Khmer only; Khmer lives in title/content directly.
+//  * Math: KaTeX — inline `$…$` (single line, NO Khmer inside), display `$$…$$`
+//    on their own lines. `npm run validate:katex`.
+//  * ```graph fenced blocks (escaped backticks inside template literals) render
+//    to SVG in the web via components/learn/graph-plot.
+//  * Lesson slugs prefixed `adv-` so they never collide with other courses.
+//  * STRING SAFETY: quiz strings containing a prime `'` (f'(x)) use double
+//    quotes or backticks, never single quotes.
+import { CHAPTER_01 } from './ch01/index.mjs';
+import { CHAPTER_02 } from './ch02/index.mjs';
+import { CHAPTER_03 } from './ch03/index.mjs';
+import { CHAPTER_04 } from './ch04/index.mjs';
+import { CHAPTER_05 } from './ch05/index.mjs';
+import { CHAPTER_06 } from './ch06/index.mjs';
+import { CHAPTER_07 } from './ch07/index.mjs';
+import { CHAPTER_08 } from './ch08/index.mjs';
+import { CHAPTER_09 } from './ch09/index.mjs';
+import { CHAPTER_10 } from './ch10/index.mjs';
+
+export const MATH_GRADE_12_ADVANCED = {
+  slug: 'math',
+  programType: 'k12',
+  subjectSlug: 'mathematics',
+  grade: 12,
+  title: 'គណិតវិទ្យា កម្រិតខ្ពស់ ថ្នាក់ទី១២',
+  description:
+    'មេរៀន​គណិតវិទ្យា​កម្រិត​ខ្ពស់​ថ្នាក់ទី១២ តាម​កម្មវិធី​សិក្សា​ផ្លូវការ​របស់​ក្រសួង​អប់រំ យុវជន និង​កីឡា។ គ្រប​ដណ្តប់​លីមីត​នៃ​ស៊្វីត ដេរីវេ អថេរភាព​អនុគមន៍ អាំងតេក្រាល​កំណត់ សមីការ​ឌីផេរ៉ង់ស្យែល បំណែងចែក​ប្រូបាប វ៉ិចទ័រ​ក្នុង​លំហ ភាព​ចែក​ដាច់ និង​សមីការ​ប៉ារ៉ាម៉ែត្រ ជាមួយ​ក្រាប​និង​លំហាត់​ច្រើន។',
+  difficulty: 'advanced',
+  estimatedHours: 130,
+  modules: [CHAPTER_01, CHAPTER_02, CHAPTER_03, CHAPTER_04, CHAPTER_05, CHAPTER_06, CHAPTER_07, CHAPTER_08, CHAPTER_09, CHAPTER_10],
+};
