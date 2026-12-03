@@ -1,4 +1,4 @@
-// Imports the authored Grade 12 courses (scripts/content/) into any database,
+// Imports the authored Grade 12 courses (scripts/content/catalog.mjs) into any database,
 // production included. Run with: npm run seed:content [-- --draft]
 //
 // Unlike `npm run seed`, this is safe on a live site:
@@ -14,8 +14,8 @@
 // --draft imports new courses unpublished, for review in the admin panel.
 import 'dotenv/config';
 import postgres from 'postgres';
+import { GRADE_12_CURRICULA } from './content/catalog.mjs';
 import {
-  GRADE_12_CURRICULA,
   createFullCourse,
   seedGradeLevels,
   seedSubjects,

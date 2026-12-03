@@ -151,6 +151,9 @@ Apsara-Elearning-API/
 │   ├── database/               # Drizzle schemas and connection
 │   └── utils/                  # Shared utilities
 ├── scripts/                    # Dev, production, seed, and migration scripts
+│   ├── content/                # Real data: catalog.mjs (every course), plans, badges
+│   │   └── grade-12/<course>/  # index.mjs, helpers.mjs, one chNN/ folder per chapter
+│   └── demo/                   # Local-only data for npm run seed: accounts, demo courses, reviews
 ├── migrations/                 # SQL migrations
 └── docker-compose.yml
 ```

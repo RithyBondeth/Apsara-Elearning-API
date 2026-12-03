@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import postgres from 'postgres';
-import { SUBSCRIPTION_PLANS } from './content/subscription-plans.mjs';
+import { SUBSCRIPTION_PLANS } from './content/plans.mjs';
 import { seedSubscriptionPlans } from './lib/seed-subscription-plans.mjs';
 
 const databaseUrl = process.env.DATABASE_URL;
