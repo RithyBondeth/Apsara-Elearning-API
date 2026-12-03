@@ -9,6 +9,8 @@ import { MATH_GRADE_12_BASIC } from './content/math-grade-12-basic.mjs';
 import { BIOLOGY_GRADE_12 } from './content/biology-grade-12.mjs';
 import { CHEMISTRY_GRADE_12 } from './content/chemistry-grade-12/index.mjs';
 import { KHMER_LITERATURE_GRADE_12 } from './content/khmer-literature-grade-12/index.mjs';
+import { PHYSICS_GRADE_12 } from './content/physics-grade-12/index.mjs';
+import { HISTORY_GRADE_12 } from './content/history-grade-12/index.mjs';
 import { SUBSCRIPTION_PLANS } from './content/subscription-plans.mjs';
 import { seedSubscriptionPlans } from './lib/seed-subscription-plans.mjs';
 import {
@@ -341,6 +343,26 @@ async function seed() {
       `${khmerCounts.quizzes} quizzes, ${khmerCounts.questions} questions.`,
   );
 
+  console.log('Creating Grade 12 Physics (រូបវិទ្យា)…');
+  const physicsCounts = await createFullCourse(sql, PHYSICS_GRADE_12, {
+    subjectId: subjectIds[PHYSICS_GRADE_12.subjectSlug],
+    gradeLevelId: gradeIds[PHYSICS_GRADE_12.grade],
+  });
+  console.log(
+    `  ${physicsCounts.modules} modules, ${physicsCounts.lessons} lessons, ` +
+      `${physicsCounts.quizzes} quizzes, ${physicsCounts.questions} questions.`,
+  );
+
+  console.log('Creating Grade 12 History (ប្រវត្តិវិទ្យា)…');
+  const historyCounts = await createFullCourse(sql, HISTORY_GRADE_12, {
+    subjectId: subjectIds[HISTORY_GRADE_12.subjectSlug],
+    gradeLevelId: gradeIds[HISTORY_GRADE_12.grade],
+  });
+  console.log(
+    `  ${historyCounts.modules} modules, ${historyCounts.lessons} lessons, ` +
+      `${historyCounts.quizzes} quizzes, ${historyCounts.questions} questions.`,
+  );
+
   console.log('Creating catalog demo courses (k12 + programming)…');
   await createCourseWithLessons({
     programType: 'k12',
@@ -555,6 +577,20 @@ async function seed() {
   console.log(
     `                            ${khmerCounts.modules} modules / ${khmerCounts.lessons} lessons / ` +
       `${khmerCounts.quizzes} quizzes / ${khmerCounts.questions} questions.`,
+  );
+  console.log(
+    `    "${PHYSICS_GRADE_12.title}" — K–12, Grade 12, Physics (Khmer).`,
+  );
+  console.log(
+    `                            ${physicsCounts.modules} modules / ${physicsCounts.lessons} lessons / ` +
+      `${physicsCounts.quizzes} quizzes / ${physicsCounts.questions} questions.`,
+  );
+  console.log(
+    `    "${HISTORY_GRADE_12.title}" — K–12, Grade 12, History (Khmer).`,
+  );
+  console.log(
+    `                            ${historyCounts.modules} modules / ${historyCounts.lessons} lessons / ` +
+      `${historyCounts.quizzes} quizzes / ${historyCounts.questions} questions.`,
   );
   console.log(`    "English"              — K–12, Grade 12, English.`);
   console.log(
