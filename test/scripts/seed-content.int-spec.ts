@@ -36,7 +36,7 @@ describe('seed:content', () => {
     const { status, output } = importContent();
 
     expect(status).toBe(0);
-    expect(output).toContain('9 course(s) imported');
+    expect(output).toContain('10 course(s) imported');
     const courses = await sql<{ slug: string; published: boolean }[]>`
       SELECT slug, published FROM courses ORDER BY slug`;
     expect(courses.map((c) => c.slug)).toEqual([
@@ -45,13 +45,14 @@ describe('seed:content', () => {
       'english',
       'geography',
       'history',
+      'information-technology',
       'khmer-literature',
       'math',
       'math-basic',
       'physics',
     ]);
     expect(courses.every((c) => c.published)).toBe(true);
-    expect(await count('lessons')).toBe(384);
+    expect(await count('lessons')).toBe(409);
     expect(await count('quiz_questions')).toBeGreaterThan(0);
     expect(await count('users')).toBe(0);
     expect(await count('grade_levels')).toBe(12);
@@ -69,8 +70,8 @@ describe('seed:content', () => {
     const { status, output } = importContent();
 
     expect(status).toBe(0);
-    expect(output).toContain('0 course(s) imported, 9 already present');
-    expect(await count('courses')).toBe(9);
+    expect(output).toContain('0 course(s) imported, 10 already present');
+    expect(await count('courses')).toBe(10);
     expect(await count('lessons')).toBe(lessonsBefore);
     const [after] = await sql<{ id: string; title: string }[]>`
       SELECT id, title FROM courses WHERE slug = 'math'`;
@@ -86,7 +87,7 @@ describe('seed:content', () => {
     expect(status).toBe(0);
     const rows = await sql<{ published: boolean }[]>`
       SELECT published FROM courses`;
-    expect(rows).toHaveLength(9);
+    expect(rows).toHaveLength(10);
     expect(rows.every((r) => !r.published)).toBe(true);
   });
 });
