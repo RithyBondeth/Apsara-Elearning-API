@@ -1,7 +1,7 @@
 // Demo courses for local development only (npm run seed): placeholder lessons
 // that fill the catalog beyond the authored Grade 12 courses.
 //
-// Their slugs ('english', 'python', 'react', 'algorithms') match the slugs the
+// Their slugs ('python', 'react', 'algorithms') match the slugs the
 // web frontend already references (catalog.constant.ts,
 // course-content.constant.ts), so wiring up the real API needs no remapping.
 
@@ -75,32 +75,6 @@ export const INTRO_TO_JAVASCRIPT = {
 /** One module of placeholder lessons each. A course is placed either on a
  *  subject + grade (k12) or on a programming category. */
 export const CATALOG_DEMO_COURSES = [
-  {
-    programType: 'k12',
-    subjectSlug: 'english',
-    grade: 12,
-    title: 'English',
-    titleKm: 'ភាសាអង់គ្លេស',
-    slug: 'english',
-    description: 'Grammar, reading comprehension, and exam writing skills.',
-    difficulty: 'beginner',
-    estimatedHours: 30,
-    moduleTitle: 'Grammar Essentials',
-    lessons: [
-      {
-        title: 'Tenses Overview',
-        slug: 'tenses-overview',
-        minutes: 20,
-        content: '# Tenses\n\nPast, present, and future forms…',
-      },
-      {
-        title: 'Reading Comprehension',
-        slug: 'reading-comprehension',
-        minutes: 25,
-        content: '# Reading\n\nStrategies for exam passages…',
-      },
-    ],
-  },
   {
     programType: 'programming',
     categorySlug: 'programming-fundamentals',
