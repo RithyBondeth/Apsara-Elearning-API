@@ -52,6 +52,29 @@ export const graph = (spec) =>
   '\n```';
 
 /**
+ * A parametric curve x = fx(t), y = fy(t), t ∈ [t0, t1], as `segments` for a
+ * graph spec (GraphPlot only draws y = f(x), so other curves are polylines).
+ * `arrowAt` (0–1) puts one arrow on the curve to show its orientation.
+ */
+export const curve = (fx, fy, t0, t1, { n = 90, color = 'violet', dashed = false, arrowAt } = {}) => {
+  const segs = [];
+  const arrowIdx = arrowAt === undefined ? -1 : Math.min(n - 1, Math.floor(arrowAt * n));
+  for (let i = 0; i < n; i++) {
+    const a = t0 + ((t1 - t0) * i) / n;
+    const b = t0 + ((t1 - t0) * (i + 1)) / n;
+    const seg = { from: [fx(a), fy(a)], to: [fx(b), fy(b)], color };
+    if (dashed) seg.dashed = true;
+    if (i === arrowIdx) seg.arrow = true;
+    segs.push(seg);
+  }
+  return segs;
+};
+
+/** A polar curve r = r(θ), θ ∈ [t0, t1], as graph segments (see `curve`). */
+export const polar = (r, t0, t1, opts) =>
+  curve((th) => r(th) * Math.cos(th), (th) => r(th) * Math.sin(th), t0, t1, opts);
+
+/**
  * One lesson: objectives, the body, self-practice followed by worked answers,
  * key points, and an auto-graded quiz. (Plain markdown only: the renderer has
  * no rehype-raw, so HTML such as <details> would show as literal text.)
