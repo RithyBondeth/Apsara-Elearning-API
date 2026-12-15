@@ -51,7 +51,7 @@ $$
 $$
 
 $$
-\lim_{x \to -\infty} x^n = \begin{cases} +\infty & n \text{ even} \\ -\infty & n \text{ odd} \end{cases}
+\lim_{x \to -\infty} x^n = \begin{cases} +\infty & n = 2k \\ -\infty & n = 2k + 1 \end{cases}
 $$
 
 (ពោលគឺ $n$ គូ ⟹ $+\infty$; $n$ សេស ⟹ $-\infty$។)
