@@ -79,7 +79,7 @@ export const polar = (r, t0, t1, opts) =>
  * key points, and an auto-graded quiz. (Plain markdown only: the renderer has
  * no rehype-raw, so HTML such as <details> would show as literal text.)
  */
-export const lesson = ({
+export const lessonFor = (book) => ({
   title,
   slug,
   minutes,
@@ -99,7 +99,7 @@ export const lesson = ({
 
 ${objectives.map((item) => `- ${item}`).join('\n')}
 
-> 📘 ផ្អែកលើសៀវភៅគណិតវិទ្យា កម្រិតខ្ពស់ ថ្នាក់ទី១២ (ក្រសួងអប់រំ យុវជន និងកីឡា) ទំព័រ ${pages}។
+> 📘 ផ្អែកលើសៀវភៅ${book} (ក្រសួងអប់រំ យុវជន និងកីឡា) ទំព័រ ${pages}។
 
 ${body.trim()}
 
@@ -123,3 +123,6 @@ ${keyPoints.map((item) => `- ${item}`).join('\n')}`,
     questions,
   },
 });
+
+/** Lessons of this course cite «គណិតវិទ្យា កម្រិតខ្ពស់ ថ្នាក់ទី១២». */
+export const lesson = lessonFor('គណិតវិទ្យា កម្រិតខ្ពស់ ថ្នាក់ទី១២');
