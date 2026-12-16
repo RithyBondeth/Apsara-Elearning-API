@@ -9,6 +9,7 @@
 // Each textbook lesson is split into focused lessons (see helpers.mjs for the
 // lesson shape). Lesson slugs are prefixed `es-`.
 import { CHAPTER_01 } from './ch01/index.mjs';
+import { CHAPTER_02 } from './ch02/index.mjs';
 
 export const EARTH_SCIENCE_GRADE_12 = {
   slug: 'earth-science',
@@ -20,5 +21,5 @@ export const EARTH_SCIENCE_GRADE_12 = {
     'វគ្គផែនដីនិងបរិស្ថានវិទ្យា ថ្នាក់ទី១២ជាភាសាខ្មែរ តាមសៀវភៅសិក្សាគោលរបស់ក្រសួងអប់រំ យុវជន និងកីឡា៖ ធនធានរ៉ែ សិលា ដំណើរពុកផុយ ដី សំណឹក និងការចាក់បង្គរ ប្រព័ន្ធព្រះអាទិត្យ តារា កាឡាក់ស៊ី និងសកល ព្រមទាំងបញ្ហាបរិស្ថានលើពិភពលោក។ មេរៀននីមួយៗមានការពន្យល់លម្អិត រូបភាព ឧទាហរណ៍ពីប្រទេសកម្ពុជា លំហាត់មានចម្លើយគំរូ និងតេស្ត។',
   difficulty: 'intermediate',
   estimatedHours: 60,
-  modules: [CHAPTER_01],
+  modules: [CHAPTER_01, CHAPTER_02],
 };
