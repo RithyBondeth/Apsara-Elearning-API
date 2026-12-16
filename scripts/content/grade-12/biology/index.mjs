@@ -36,6 +36,8 @@ for (const module of [
   CHAPTER_08,
 ]) {
   for (const lesson of module.lessons) {
+    // Rebuilt lessons (helpers.mjs `lesson()`) carry their own 10 questions.
+    if (lesson.quiz.questions.length >= 10) continue;
     const additions = EXTRA_QUESTIONS[lesson.slug];
     if (!additions) {
       throw new Error(`Missing expanded Biology questions for ${lesson.slug}`);
