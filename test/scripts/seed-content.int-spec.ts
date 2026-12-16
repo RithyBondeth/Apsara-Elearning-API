@@ -53,7 +53,7 @@ describe('seed:content', () => {
       'physics',
     ]);
     expect(courses.every((c) => c.published)).toBe(true);
-    expect(await count('lessons')).toBe(586);
+    expect(await count('lessons')).toBe(597);
     expect(await count('quiz_questions')).toBeGreaterThan(0);
     expect(await count('users')).toBe(0);
     expect(await count('grade_levels')).toBe(12);
