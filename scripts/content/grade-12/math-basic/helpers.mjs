@@ -34,3 +34,13 @@ export const fillBlank = (question, accepted, explanation, points = 2) => ({
   explanation,
   points,
 });
+
+// ── Deepened lessons (rebuild of 2026-12) ─────────────────────────────────
+// Same lesson format, graph fences and authoring rules as ../math-advanced
+// (see the notes in its helpers.mjs); lessons cite the Basic textbook.
+import { lessonFor } from '../math-advanced/helpers.mjs';
+
+export { curve, graph, polar } from '../math-advanced/helpers.mjs';
+
+/** One lesson citing «គណិតវិទ្យា មូលដ្ឋាន ថ្នាក់ទី១២». */
+export const lesson = lessonFor('គណិតវិទ្យា មូលដ្ឋាន ថ្នាក់ទី១២');
