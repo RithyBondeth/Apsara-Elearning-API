@@ -22,6 +22,7 @@ import { INFORMATION_TECHNOLOGY_GRADE_12 } from './grade-12/information-technolo
 import { EARTH_SCIENCE_GRADE_12 } from './grade-12/earth-science/index.mjs';
 import { MORALITY_CIVICS_GRADE_12 } from './grade-12/morality-civics/index.mjs';
 import { HTML_FOR_BEGINNERS } from './programming/html/index.mjs';
+import { CSS_FOR_BEGINNERS } from './programming/css/index.mjs';
 
 /** The authored Grade 12 curricula, in catalog order. */
 export const GRADE_12_CURRICULA = [
@@ -44,7 +45,7 @@ export const GRADE_12_CURRICULA = [
  * `inProgress` is seeded locally by `npm run seed` but skipped by the
  * production import, which would otherwise freeze it half-written.
  */
-export const PROGRAMMING_CURRICULA = [HTML_FOR_BEGINNERS];
+export const PROGRAMMING_CURRICULA = [HTML_FOR_BEGINNERS, CSS_FOR_BEGINNERS];
 
 /** Every authored course, whichever track it is on. */
 export const AUTHORED_CURRICULA = [
