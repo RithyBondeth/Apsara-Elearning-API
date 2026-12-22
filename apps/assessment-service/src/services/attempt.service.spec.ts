@@ -157,6 +157,56 @@ describe('AttemptService.start', () => {
   });
 });
 
+describe('AttemptService option order', () => {
+  it('shuffles per attempt, grades by id, and reviews in the served order', async () => {
+    const quiz = [{ id: 'q1', lessonId: 'l1', xpReward: 0 }];
+    const questions = [
+      { id: 'qq1', type: 'multiple_choice', question: 'Pick', points: 1 },
+    ];
+    // Authored with the correct option first.
+    const options = ['o1', 'o2', 'o3', 'o4'].map((id, i) => ({
+      id,
+      questionId: 'qq1',
+      answer: `answer ${id}`,
+      isCorrect: i === 0,
+    }));
+    const positions = new Set<number>();
+    for (let n = 0; n < 40; n++) {
+      const id = `attempt-${n}`;
+      const attempt = { id, userId: 'u1', quizId: 'q1', completedAt: null };
+      const { db } = fakeDb({
+        selects: [
+          quiz,
+          questions,
+          options,
+          [attempt],
+          quiz,
+          questions,
+          options,
+        ],
+        inserts: [[attempt]],
+        updates: [[attempt]],
+      });
+      const service = new AttemptService(
+        db as never,
+        userClient() as never,
+        entitlements,
+      );
+      const started = await service.start('u1', 'q1');
+      const served = started.questions[0].options.map((o) => o.id);
+      expect(JSON.stringify(started)).not.toContain('isCorrect');
+      positions.add(served.indexOf('o1'));
+
+      const res = await service.submit('u1', id, [
+        { questionId: 'qq1', selectedOptionId: 'o1' },
+      ] as never);
+      expect(res.score).toBe(100);
+      expect(res.review[0].options.map((o) => o.id)).toEqual(served);
+    }
+    expect(positions.size).toBe(4);
+  });
+});
+
 describe('AttemptService.submit guards', () => {
   const svc = (selects: unknown[][]) =>
     new AttemptService(
