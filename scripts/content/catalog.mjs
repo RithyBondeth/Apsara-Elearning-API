@@ -19,6 +19,7 @@ import { GEOGRAPHY_GRADE_12 } from './grade-12/geography/index.mjs';
 import { ENGLISH_GRADE_12 } from './grade-12/english/index.mjs';
 import { INFORMATION_TECHNOLOGY_GRADE_12 } from './grade-12/information-technology/index.mjs';
 import { EARTH_SCIENCE_GRADE_12 } from './grade-12/earth-science/index.mjs';
+import { MORALITY_CIVICS_GRADE_12 } from './grade-12/morality-civics/index.mjs';
 
 /** The authored Grade 12 curricula, in catalog order. */
 export const GRADE_12_CURRICULA = [
@@ -33,6 +34,7 @@ export const GRADE_12_CURRICULA = [
   ENGLISH_GRADE_12,
   INFORMATION_TECHNOLOGY_GRADE_12,
   EARTH_SCIENCE_GRADE_12,
+  MORALITY_CIVICS_GRADE_12,
 ];
 
 // Cambodia's K–12 structure: primary 1–6, lower secondary 7–9, upper secondary 10–12.
@@ -63,6 +65,7 @@ export const SUBJECTS = [
   ['Geography', 'ភូមិវិទ្យា', 'geography', 'globe'],
   ['Information Technology', 'ព័ត៌មានវិទ្យា', 'information-technology', 'code'],
   ['Earth & Environmental Science', 'ផែនដីនិងបរិស្ថានវិទ្យា', 'earth-science', 'mountain'],
+  ['Morality & Civics', 'សីលធម៌-ពលរដ្ឋវិជ្ជា', 'morality-civics', 'scale'],
 ];
 
 // Placement taxonomy for the 'programming' track — flat, like SUBJECTS.
