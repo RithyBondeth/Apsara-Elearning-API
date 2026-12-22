@@ -1,4 +1,4 @@
-// Imports the authored Grade 12 courses (scripts/content/catalog.mjs) into any database,
+// Imports the finished authored courses (scripts/content/catalog.mjs) into any database,
 // production included. Run with: npm run seed:content [-- --draft]
 //
 // Unlike `npm run seed`, this is safe on a live site:
@@ -9,15 +9,18 @@
 //   any edits made in the admin panel.
 // - Each course is written in one transaction, so a failure part-way leaves
 //   no half-imported course behind (which a rerun would then skip).
-// - Grade levels and subjects are upserted, since courses are placed on them.
+// - Grade levels, subjects and programming categories are upserted, since
+//   courses are placed on them.
+// - Courses marked `inProgress` are left out until they are fully written.
 //
 // --draft imports new courses unpublished, for review in the admin panel.
 import 'dotenv/config';
 import postgres from 'postgres';
-import { GRADE_12_CURRICULA } from './content/catalog.mjs';
+import { AUTHORED_CURRICULA } from './content/catalog.mjs';
 import {
   createFullCourse,
   seedGradeLevels,
+  seedProgrammingCategories,
   seedSubjects,
 } from './lib/course-content.mjs';
 import { FRESH_DATABASE_HINT, hasBaseSchema } from './lib/migrations.mjs';
@@ -36,10 +39,15 @@ async function main() {
 
   const gradeIds = await seedGradeLevels(sql);
   const subjectIds = await seedSubjects(sql);
-  console.log('Grade levels and subjects are up to date.');
+  const categoryIds = await seedProgrammingCategories(sql);
+  console.log(
+    'Grade levels, subjects and programming categories are up to date.',
+  );
+
+  const curricula = AUTHORED_CURRICULA.filter((c) => !c.inProgress);
 
   let imported = 0;
-  for (const curriculum of GRADE_12_CURRICULA) {
+  for (const curriculum of curricula) {
     const [existing] = await sql`
       SELECT id FROM courses WHERE slug = ${curriculum.slug} LIMIT 1`;
     if (existing) {
@@ -49,14 +57,26 @@ async function main() {
 
     const subjectId = subjectIds[curriculum.subjectSlug];
     const gradeLevelId = gradeIds[curriculum.grade];
-    if (!subjectId || !gradeLevelId) {
+    const categoryId = categoryIds[curriculum.categorySlug];
+    if (curriculum.programType === 'programming') {
+      if (!categoryId) {
+        throw new Error(
+          `${curriculum.slug}: unknown programming category "${curriculum.categorySlug}"`,
+        );
+      }
+    } else if (!subjectId || !gradeLevelId) {
       throw new Error(
         `${curriculum.slug}: unknown subject "${curriculum.subjectSlug}" or grade ${curriculum.grade}`,
       );
     }
 
     const counts = await sql.begin((tx) =>
-      createFullCourse(tx, curriculum, { subjectId, gradeLevelId, published }),
+      createFullCourse(tx, curriculum, {
+        subjectId,
+        gradeLevelId,
+        categoryId,
+        published,
+      }),
     );
     imported++;
     console.log(
@@ -67,7 +87,7 @@ async function main() {
   }
 
   console.log(
-    `\n${imported} course(s) imported, ${GRADE_12_CURRICULA.length - imported} already present.`,
+    `\n${imported} course(s) imported, ${curricula.length - imported} already present.`,
   );
 }
 
