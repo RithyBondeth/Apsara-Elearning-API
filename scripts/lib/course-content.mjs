@@ -2,7 +2,11 @@
 // production import (scripts/seed-content.mjs): the K–12 reference data the
 // courses are placed on, and the writer for a full authored course. The data
 // itself lives in scripts/content/ (catalog.mjs lists every course).
-import { KHMER_NUMERALS, SUBJECTS } from '../content/catalog.mjs';
+import {
+  KHMER_NUMERALS,
+  PROGRAMMING_CATEGORIES,
+  SUBJECTS,
+} from '../content/catalog.mjs';
 
 // Cambodia's K–12 structure: primary 1–6, lower secondary 7–9, upper secondary 10–12.
 const stageFor = (grade) =>
@@ -40,8 +44,23 @@ export async function seedSubjects(sql) {
   return ids;
 }
 
+export async function seedProgrammingCategories(sql) {
+  const ids = {};
+  for (const [name, nameKm, slug, icon] of PROGRAMMING_CATEGORIES) {
+    const [row] = await sql`
+      INSERT INTO programming_categories (name, name_km, slug, icon)
+      VALUES (${name}, ${nameKm}, ${slug}, ${icon})
+      ON CONFLICT (slug) DO UPDATE
+        SET name = EXCLUDED.name, name_km = EXCLUDED.name_km,
+            icon = EXCLUDED.icon, updated_at = now()
+      RETURNING id`;
+    ids[slug] = row.id;
+  }
+  return ids;
+}
+
 /** A full authored course: many modules, each with lessons, each lesson
- *  optionally carrying a quiz. Takes a curriculum object from GRADE_12_CURRICULA.
+ *  optionally carrying a quiz. Takes a curriculum object from AUTHORED_CURRICULA.
  *  Returns counts so the summary can report what actually landed.
  *
  *  `sql` may be a transaction (`sql.begin`), so a course lands whole or not
@@ -49,14 +68,14 @@ export async function seedSubjects(sql) {
 export async function createFullCourse(
   sql,
   curriculum,
-  { subjectId, gradeLevelId, published = true },
+  { subjectId, gradeLevelId, categoryId, published = true },
 ) {
   const [course] = await sql`
-    INSERT INTO courses (program_type, subject_id, grade_level_id,
+    INSERT INTO courses (program_type, subject_id, grade_level_id, category_id,
                          title, title_km, slug, description, description_km,
                          difficulty, estimated_hours, published)
     VALUES (${curriculum.programType}, ${subjectId ?? null}, ${gradeLevelId ?? null},
-            ${curriculum.title}, ${curriculum.title}, ${curriculum.slug},
+            ${categoryId ?? null}, ${curriculum.title}, ${curriculum.title}, ${curriculum.slug},
             ${curriculum.description}, ${curriculum.description},
             ${curriculum.difficulty}, ${curriculum.estimatedHours}, ${published})
     RETURNING id`;

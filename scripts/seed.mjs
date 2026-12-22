@@ -4,7 +4,7 @@
 //
 // Data lives in two places:
 // - scripts/content/ — real data: the catalog (grade levels, subjects, every
-//   authored Grade 12 course), subscription plans and badges.
+//   authored course), subscription plans and badges.
 // - scripts/demo/    — local-only data: demo accounts, placeholder courses and
 //   demo reviews.
 import 'dotenv/config';
@@ -13,7 +13,7 @@ import bcrypt from 'bcrypt';
 import { randomBytes } from 'node:crypto';
 import { BADGES } from './content/badges.mjs';
 import {
-  GRADE_12_CURRICULA,
+  AUTHORED_CURRICULA,
   PROGRAMMING_CATEGORIES,
   SUBJECTS,
   UNIVERSITY,
@@ -25,6 +25,7 @@ import { ADMIN, DEMO_EMAIL_DOMAIN, STUDENT } from './demo/users.mjs';
 import {
   createFullCourse,
   seedGradeLevels,
+  seedProgrammingCategories,
   seedSubjects,
 } from './lib/course-content.mjs';
 import { seedSubscriptionPlans } from './lib/seed-subscription-plans.mjs';
@@ -45,7 +46,7 @@ const BADGE_NAMES = BADGES.map(([name]) => name);
 // Slugs of every course this script owns — cleared and re-created each run.
 const DEMO_COURSE_SLUGS = [
   INTRO_TO_JAVASCRIPT.slug,
-  ...GRADE_12_CURRICULA.map((course) => course.slug),
+  ...AUTHORED_CURRICULA.map((course) => course.slug),
   ...CATALOG_DEMO_COURSES.map((course) => course.slug),
 ];
 
@@ -57,21 +58,6 @@ async function clearDemo() {
   await sql`DELETE FROM users WHERE email IN (${ADMIN.email}, ${STUDENT.email})`;
   // Cascades to their enrollments and ratings.
   await sql`DELETE FROM users WHERE email LIKE ${'%@' + DEMO_EMAIL_DOMAIN}`;
-}
-
-async function seedProgrammingCategories() {
-  const ids = {};
-  for (const [name, nameKm, slug, icon] of PROGRAMMING_CATEGORIES) {
-    const [row] = await sql`
-      INSERT INTO programming_categories (name, name_km, slug, icon)
-      VALUES (${name}, ${nameKm}, ${slug}, ${icon})
-      ON CONFLICT (slug) DO UPDATE
-        SET name = EXCLUDED.name, name_km = EXCLUDED.name_km,
-            icon = EXCLUDED.icon, updated_at = now()
-      RETURNING id`;
-    ids[slug] = row.id;
-  }
-  return ids;
 }
 
 async function seedUniversity() {
@@ -198,7 +184,7 @@ async function seed() {
   console.log('Seeding reference data…');
   const gradeIds = await seedGradeLevels(sql);
   const subjectIds = await seedSubjects(sql);
-  const categoryIds = await seedProgrammingCategories();
+  const categoryIds = await seedProgrammingCategories(sql);
   await seedUniversity();
   await seedSubscriptionPlans(sql, SUBSCRIPTION_PLANS);
   console.log(
@@ -224,18 +210,19 @@ async function seed() {
     gradeLevelId: gradeIds[INTRO_TO_JAVASCRIPT.grade],
   });
 
-  // The authored Grade 12 courses (scripts/content/catalog.mjs). Maths ships
+  // The authored courses (scripts/content/catalog.mjs). Grade 12 maths ships
   // as two courses mirroring the MoEYS two-book structure: Basic (មូលដ្ឋាន)
   // and Advanced (កម្រិតខ្ពស់) share the Mathematics subject / Grade 12 but
   // have distinct slugs.
-  const grade12Counts = [];
-  for (const curriculum of GRADE_12_CURRICULA) {
-    console.log(`Creating Grade 12 "${curriculum.title}" (${curriculum.slug})…`);
+  const authoredCounts = [];
+  for (const curriculum of AUTHORED_CURRICULA) {
+    console.log(`Creating "${curriculum.title}" (${curriculum.slug})…`);
     const counts = await createFullCourse(sql, curriculum, {
       subjectId: subjectIds[curriculum.subjectSlug],
       gradeLevelId: gradeIds[curriculum.grade],
+      categoryId: categoryIds[curriculum.categorySlug],
     });
-    grade12Counts.push([curriculum, counts]);
+    authoredCounts.push([curriculum, counts]);
     console.log(`  ${describeCounts(counts)}.`);
   }
 
@@ -290,8 +277,8 @@ async function seed() {
   console.log(
     `    "${INTRO_TO_JAVASCRIPT.title}" — K–12, Grade ${INTRO_TO_JAVASCRIPT.grade}, quiz (multiple-choice + numeric) and a coding challenge.`,
   );
-  for (const [curriculum, counts] of grade12Counts) {
-    console.log(`    "${curriculum.title}" — K–12, Grade 12: ${describeCounts(counts)}.`);
+  for (const [curriculum, counts] of authoredCounts) {
+    console.log(`    "${curriculum.title}" — ${curriculum.programType === 'k12' ? `K–12, Grade ${curriculum.grade}` : `programming, ${curriculum.categorySlug}`}: ${describeCounts(counts)}.`);
   }
   for (const course of CATALOG_DEMO_COURSES) {
     console.log(

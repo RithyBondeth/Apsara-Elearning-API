@@ -8,7 +8,7 @@ const webRequire = createRequire(
 );
 const katex = webRequire('katex');
 
-const { GRADE_12_CURRICULA } = await import('./content/catalog.mjs');
+const { AUTHORED_CURRICULA } = await import('./content/catalog.mjs');
 
 /** Pulls display then inline snippets out of a markdown/plain string. */
 function extractMath(text) {
@@ -56,7 +56,7 @@ function checkQuestions(where, questions = []) {
   });
 }
 
-for (const course of GRADE_12_CURRICULA) {
+for (const course of AUTHORED_CURRICULA) {
   for (const mod of course.modules) {
     for (const lesson of mod.lessons) {
       check(`${lesson.slug} · body`, lesson.content);

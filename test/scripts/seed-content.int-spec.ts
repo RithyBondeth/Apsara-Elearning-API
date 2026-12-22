@@ -4,9 +4,9 @@ import { createUser, openTestDb, resetDb } from '../db/test-db';
 
 /**
  * `npm run seed:content` against a real database, run exactly as on a live
- * site (NODE_ENV=production): it must import the Grade 12 courses, create no
- * users, and on a rerun leave existing courses — and learners' rows in them —
- * untouched.
+ * site (NODE_ENV=production): it must import the finished courses (not ones
+ * still marked `inProgress`), create no users, and on a rerun leave existing
+ * courses — and learners' rows in them — untouched.
  */
 const { sql, db } = openTestDb();
 const root = join(__dirname, '..', '..');
@@ -32,11 +32,11 @@ afterAll(() => sql.end({ timeout: 1 }));
 describe('seed:content', () => {
   beforeAll(() => resetDb(sql));
 
-  it('imports the Grade 12 courses, published, with no users', async () => {
+  it('imports the finished courses, published, with no users', async () => {
     const { status, output } = importContent();
 
     expect(status).toBe(0);
-    expect(output).toContain('12 course(s) imported');
+    expect(output).toContain('13 course(s) imported');
     const courses = await sql<{ slug: string; published: boolean }[]>`
       SELECT slug, published FROM courses ORDER BY slug`;
     expect(courses.map((c) => c.slug)).toEqual([
@@ -46,6 +46,7 @@ describe('seed:content', () => {
       'english',
       'geography',
       'history',
+      'html',
       'information-technology',
       'khmer-literature',
       'math',
@@ -54,10 +55,11 @@ describe('seed:content', () => {
       'physics',
     ]);
     expect(courses.every((c) => c.published)).toBe(true);
-    expect(await count('lessons')).toBe(675);
+    expect(await count('lessons')).toBe(699);
     expect(await count('quiz_questions')).toBeGreaterThan(0);
     expect(await count('users')).toBe(0);
     expect(await count('grade_levels')).toBe(12);
+    expect(await count('programming_categories')).toBeGreaterThan(0);
   });
 
   it('leaves existing courses and learners’ rows alone on a rerun', async () => {
@@ -72,8 +74,8 @@ describe('seed:content', () => {
     const { status, output } = importContent();
 
     expect(status).toBe(0);
-    expect(output).toContain('0 course(s) imported, 12 already present');
-    expect(await count('courses')).toBe(12);
+    expect(output).toContain('0 course(s) imported, 13 already present');
+    expect(await count('courses')).toBe(13);
     expect(await count('lessons')).toBe(lessonsBefore);
     const [after] = await sql<{ id: string; title: string }[]>`
       SELECT id, title FROM courses WHERE slug = 'math'`;
@@ -89,7 +91,7 @@ describe('seed:content', () => {
     expect(status).toBe(0);
     const rows = await sql<{ published: boolean }[]>`
       SELECT published FROM courses`;
-    expect(rows).toHaveLength(12);
+    expect(rows).toHaveLength(13);
     expect(rows.every((r) => !r.published)).toBe(true);
   });
 });
