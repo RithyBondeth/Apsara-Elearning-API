@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService as NestJwtService } from '@nestjs/jwt';
@@ -7,6 +8,8 @@ import {
   IJWTPayload,
   IRefreshTokenPayload,
 } from './interfaces/jwt-payload.interface';
+import { hashToken } from './token-hash';
+
 @Injectable()
 export class JwtService {
   constructor(
@@ -22,9 +25,36 @@ export class JwtService {
     return token;
   }
 
+  /** Starts a new session: the random id makes every token unique. */
   async generateRefreshToken(userId: string): Promise<string> {
-    const refreshToken = await this.jwtService.signAsync(
-      { id: userId, type: 'refresh' },
+    return this.signRefreshToken({ id: userId, jti: randomUUID() });
+  }
+
+  /**
+   * The token that replaces `previousToken` when it is rotated at `issuedAt`
+   * (whole seconds since the epoch). The same inputs always give the same
+   * token, so it can be produced again for a repeated request even though only
+   * its hash is stored. Nobody can work it out without the refresh secret.
+   */
+  async deriveNextRefreshToken(
+    previousToken: string,
+    userId: string,
+    issuedAt: number,
+  ): Promise<string> {
+    return this.signRefreshToken({
+      id: userId,
+      jti: hashToken(previousToken),
+      iat: issuedAt,
+    });
+  }
+
+  private signRefreshToken(claims: {
+    id: string;
+    jti: string;
+    iat?: number;
+  }): Promise<string> {
+    return this.jwtService.signAsync(
+      { ...claims, type: 'refresh' },
       {
         secret: this.configService.get<string>('jwt.refreshSecret'),
         expiresIn: this.configService.get<StringValue>('jwt.refreshExpires'),
@@ -33,7 +63,6 @@ export class JwtService {
         algorithm: 'HS256',
       },
     );
-    return refreshToken;
   }
 
   async generateEmailVerificationToken(email: string): Promise<string> {

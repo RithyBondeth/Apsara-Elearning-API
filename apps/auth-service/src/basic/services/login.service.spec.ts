@@ -1,8 +1,11 @@
 import * as bcrypt from 'bcrypt';
-import { JwtService } from '@app/common';
+import { JwtService, RedisService } from '@app/common';
 import { ConfigService } from '@nestjs/config';
 import { LoginService } from './login.service';
-import type { LoginAttemptsService } from './login-attempts.service';
+import {
+  LoginAttemptsService,
+  MAX_FAILED_ATTEMPTS,
+} from './login-attempts.service';
 
 /**
  * Account-state gates on login. Credential checks and lockout live in
@@ -121,4 +124,45 @@ describe('LoginService.login account state', () => {
       service.login({ email: 'a@b.com', password: 'wrong' }),
     ).rejects.toMatchObject({ error: { statusCode: 401 } });
   });
+});
+
+describe('LoginService.login password guessing', () => {
+  const build = (found: unknown) =>
+    new LoginService(
+      fakeDb(found).db as never,
+      jwt(),
+      config,
+      new LoginAttemptsService(new RedisService(null)),
+    );
+  const statusOf = (attempt: Promise<unknown>) =>
+    attempt.then(
+      () => 200,
+      (e: { error: { statusCode: number } }) => e.error.statusCode,
+    );
+
+  it.each([
+    ['a real account', () => account()],
+    ['an unknown email', () => null],
+  ])(
+    'does not let parallel guesses at %s outrun the lockout',
+    async (_, of) => {
+      const service = build(of());
+
+      // All sent before any has failed, so every one passes the first check.
+      const statuses = await Promise.all(
+        Array.from({ length: 60 }, () =>
+          statusOf(service.login({ email: 'a@b.com', password: 'wrong' })),
+        ),
+      );
+
+      // A few compares finish side by side, so allow for one thread pool's worth.
+      const answered = statuses.filter((status) => status === 401).length;
+      expect(answered).toBeGreaterThanOrEqual(MAX_FAILED_ATTEMPTS);
+      expect(answered).toBeLessThan(MAX_FAILED_ATTEMPTS + 10);
+      expect(
+        await statusOf(service.login({ email: 'a@b.com', password: PASSWORD })),
+      ).toBe(429);
+    },
+    60_000,
+  );
 });

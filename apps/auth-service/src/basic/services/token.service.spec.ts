@@ -1,12 +1,13 @@
 import { hashRefreshToken, JwtService } from '@app/common';
 import { ConfigService } from '@nestjs/config';
-import { TokenService } from './token.service';
+import { JwtService as NestJwtService } from '@nestjs/jwt';
+import { REFRESH_GRACE_MS, TokenService } from './token.service';
 
 /**
- * The refresh flow is the whole session-security surface: a stale, forged, or
- * already-rotated token must never mint a new pair. These tests pin every
- * branch of that check plus the compare-and-swap that makes rotation
- * single-use.
+ * The refresh flow is the whole session-security surface: a stale or forged
+ * token must never mint a new pair, while one replaced moments ago still leads
+ * to its replacement. These tests pin every branch of that check;
+ * token.service.int-spec.ts races real requests against Postgres.
  */
 
 const VALID = 'valid-refresh-token';
@@ -43,7 +44,7 @@ function jwt(overrides: Record<string, jest.Mock> = {}) {
       .fn()
       .mockResolvedValue({ id: 'u1', type: 'refresh' }),
     generateToken: jest.fn().mockResolvedValue('new-access'),
-    generateRefreshToken: jest.fn().mockResolvedValue('new-refresh'),
+    deriveNextRefreshToken: jest.fn().mockResolvedValue('new-refresh'),
     ...overrides,
   } as unknown as JwtService;
 }
@@ -169,37 +170,161 @@ describe('TokenService.refresh', () => {
     await expect(service.refresh(VALID)).rejects.toMatchObject(UNAUTHORIZED);
   });
 
-  it('rejects when the compare-and-swap rotates zero rows (token already used)', async () => {
-    // A concurrent request rotated first, so the CAS update matches nothing.
+  it('rejects when the compare-and-swap loses and the session is not a replacement of this token', async () => {
+    // The row changed under us, and what it holds now is unrelated.
     const db = fakeDb({ selectRows: [verifiedUser()], rotatedRows: [] });
     const service = new TokenService(db as never, jwt(), config);
     await expect(service.refresh(VALID)).rejects.toMatchObject(UNAUTHORIZED);
   });
 });
 
+describe('TokenService.refresh grace period', () => {
+  const NOW = Date.parse('2026-12-22T08:00:00.400Z');
+  const settings = new ConfigService({
+    jwt: {
+      accessSecret: 'a'.repeat(32),
+      refreshSecret: 'b'.repeat(32),
+      refreshExpires: '7d',
+      issuer: 'apsara-elearning',
+      audience: 'apsara-elearning-web',
+    },
+  });
+  const realJwt = new JwtService(
+    new NestJwtService({
+      secret: 'a'.repeat(32),
+      signOptions: {
+        expiresIn: '15m',
+        issuer: 'apsara-elearning',
+        audience: 'apsara-elearning-web',
+      },
+    }),
+    settings,
+  );
+
+  // Only the clock: fake timers would also stall the signing callbacks.
+  const setNow = (now: number) => jest.spyOn(Date, 'now').mockReturnValue(now);
+  beforeEach(() => setNow(NOW));
+  afterEach(() => jest.restoreAllMocks());
+
+  /** Rotates a new session's token once and returns the row it leaves. */
+  async function rotatedOnce() {
+    const previous = await realJwt.generateRefreshToken('u1');
+    const set = jest.fn();
+    const db = {
+      ...fakeDb({
+        selectRows: [
+          verifiedUser({ refreshToken: hashRefreshToken(previous) }),
+        ],
+      }),
+      update: () => ({
+        set: (changes: Record<string, unknown>) => {
+          set(changes);
+          return {
+            where: () => ({ returning: () => Promise.resolve([{ id: 'u1' }]) }),
+          };
+        },
+      }),
+    };
+    const first = await new TokenService(
+      db as never,
+      realJwt,
+      settings,
+    ).refresh(previous);
+    const row = verifiedUser(set.mock.calls[0][0] as Record<string, unknown>);
+    return { previous, current: first.refreshToken, row };
+  }
+
+  const refreshAgainst = (row: unknown, token: string) =>
+    new TokenService(
+      fakeDb({ selectRows: [row] }) as never,
+      realJwt,
+      settings,
+    ).refresh(token);
+
+  it('stores the same expiry the token itself carries', async () => {
+    const { current, row } = await rotatedOnce();
+    const { exp } = await realJwt.verifyRefreshToken(current);
+    expect(row.refreshTokenExpiresAt.getTime()).toBe(exp! * 1000);
+  });
+
+  it('returns the same replacement to a token that was just replaced', async () => {
+    const { previous, current, row } = await rotatedOnce();
+    setNow(NOW + REFRESH_GRACE_MS - 1_000);
+    const again = await refreshAgainst(row, previous);
+    expect(again.refreshToken).toBe(current);
+  });
+
+  it('rejects the replaced token once the grace period is over', async () => {
+    const { previous, row } = await rotatedOnce();
+    setNow(NOW + REFRESH_GRACE_MS + 1);
+    await expect(refreshAgainst(row, previous)).rejects.toMatchObject(
+      UNAUTHORIZED,
+    );
+  });
+
+  it.each([
+    ['the session was cleared', { refreshToken: null }],
+    ['a newer session replaced it', { refreshToken: hashRefreshToken('x') }],
+    ['the account was suspended', { suspendedAt: new Date(NOW) }],
+    ['deletion was requested', { deletionRequestedAt: new Date(NOW) }],
+  ])('ends at once when %s', async (_reason, change) => {
+    const { previous, row } = await rotatedOnce();
+    await expect(
+      refreshAgainst({ ...row, ...change }, previous),
+    ).rejects.toMatchObject(UNAUTHORIZED);
+  });
+
+  it('rejects a different token of the same user', async () => {
+    const { row } = await rotatedOnce();
+    const other = await realJwt.generateRefreshToken('u1');
+    await expect(refreshAgainst(row, other)).rejects.toMatchObject(
+      UNAUTHORIZED,
+    );
+  });
+});
+
 describe('TokenService.logout', () => {
+  /** One stored row, and what the update was asked to write. */
+  function logoutDb(row: Record<string, unknown>) {
+    const set = jest.fn();
+    return {
+      set,
+      db: {
+        ...fakeDb({ selectRows: [row] }),
+        update: () => ({
+          set: (changes: unknown) => {
+            set(changes);
+            return {
+              where: () => ({
+                returning: () => Promise.resolve([{ id: 'u1' }]),
+              }),
+            };
+          },
+        }),
+      },
+    };
+  }
+  const CLEARED = { refreshToken: null, refreshTokenExpiresAt: null };
+
   it('clears the stored refresh token', async () => {
-    const setSpy = jest
-      .fn()
-      .mockReturnValue({ where: () => Promise.resolve(undefined) });
-    const db = { update: () => ({ set: setSpy }) };
-    const service = new TokenService(db as never, jwt(), config);
-
-    const result = await service.logout(VALID);
-
+    const { db, set } = logoutDb(verifiedUser());
+    const result = await new TokenService(db as never, jwt(), config).logout(
+      VALID,
+    );
     expect(result.message).toMatch(/logged out/i);
-    expect(setSpy).toHaveBeenCalledWith({
-      refreshToken: null,
-      refreshTokenExpiresAt: null,
-    });
+    expect(set).toHaveBeenCalledWith(CLEARED);
+  });
+
+  it('leaves the session alone for a token that does not belong to it', async () => {
+    const { db, set } = logoutDb(
+      verifiedUser({ refreshToken: hashRefreshToken('some-other-token') }),
+    );
+    await new TokenService(db as never, jwt(), config).logout(VALID);
+    expect(set).not.toHaveBeenCalled();
   });
 
   it('is idempotent and never throws on an invalid token', async () => {
-    const db = {
-      update: () => ({
-        set: () => ({ where: () => Promise.resolve(undefined) }),
-      }),
-    };
+    const { db, set } = logoutDb(verifiedUser());
     const service = new TokenService(
       db as never,
       jwt({
@@ -210,5 +335,6 @@ describe('TokenService.logout', () => {
     await expect(service.logout('garbage')).resolves.toMatchObject({
       message: expect.stringMatching(/logged out/i),
     });
+    expect(set).not.toHaveBeenCalled();
   });
 });

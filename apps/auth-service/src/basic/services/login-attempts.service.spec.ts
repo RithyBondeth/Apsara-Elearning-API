@@ -3,6 +3,7 @@ import {
   LoginAttemptsService,
   LOCKOUT_SECONDS,
   MAX_FAILED_ATTEMPTS,
+  MAX_TRACKED_IN_MEMORY,
 } from './login-attempts.service';
 
 const EMAIL = 'student@apsara.example.com';
@@ -93,13 +94,66 @@ describe('LoginAttemptsService', () => {
     expect(mocks.del).toHaveBeenCalledTimes(1);
   });
 
-  it('does not lock anyone out when redis is unconfigured', async () => {
-    // RedisService returns null for every read without a client; that must read
-    // as "no opinion", not as a count that could block a legitimate learner.
-    const { redis } = buildRedis({ noRedis: true });
-    const service = new LoginAttemptsService(redis);
+  describe('without redis', () => {
+    const fail = async (
+      service: LoginAttemptsService,
+      times: number,
+      email = EMAIL,
+    ) => {
+      for (let i = 0; i < times; i++) await service.recordFailure(email);
+    };
 
-    await service.recordFailure(EMAIL);
-    await expect(service.assertNotLockedOut(EMAIL)).resolves.toBeUndefined();
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    it('still locks an account after too many failures', async () => {
+      const service = new LoginAttemptsService(new RedisService(null));
+
+      await fail(service, MAX_FAILED_ATTEMPTS - 1);
+      await expect(service.assertNotLockedOut(EMAIL)).resolves.toBeUndefined();
+
+      await fail(service, 1);
+      await expect(service.assertNotLockedOut(EMAIL)).rejects.toMatchObject({
+        error: { statusCode: 429 },
+      });
+      await expect(
+        service.assertNotLockedOut('someone-else@example.com'),
+      ).resolves.toBeUndefined();
+    });
+
+    it('lifts the lockout once it has run its course', async () => {
+      const service = new LoginAttemptsService(new RedisService(null));
+      await fail(service, MAX_FAILED_ATTEMPTS);
+
+      jest.advanceTimersByTime(LOCKOUT_SECONDS * 1000);
+
+      await expect(service.assertNotLockedOut(EMAIL)).resolves.toBeUndefined();
+    });
+
+    it('forgets the failures after a successful sign-in', async () => {
+      const service = new LoginAttemptsService(new RedisService(null));
+      await fail(service, MAX_FAILED_ATTEMPTS - 1);
+      await service.clear(EMAIL);
+      await fail(service, 1);
+      await expect(service.assertNotLockedOut(EMAIL)).resolves.toBeUndefined();
+    });
+
+    it('locks when a configured redis refuses the write', async () => {
+      const { redis } = buildRedis({ noRedis: true });
+      const service = new LoginAttemptsService(redis);
+      await fail(service, MAX_FAILED_ATTEMPTS);
+      await expect(service.assertNotLockedOut(EMAIL)).rejects.toMatchObject({
+        error: { statusCode: 429 },
+      });
+    });
+
+    it('keeps the number of tracked emails bounded', async () => {
+      const service = new LoginAttemptsService(new RedisService(null));
+      for (let i = 0; i < MAX_TRACKED_IN_MEMORY + 5; i++) {
+        await service.recordFailure(`junk-${i}@example.com`);
+      }
+      const { memory } = service as unknown as { memory: Map<string, unknown> };
+      expect(memory.size).toBe(MAX_TRACKED_IN_MEMORY);
+    });
   });
 });

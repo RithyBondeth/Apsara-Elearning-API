@@ -51,12 +51,17 @@ export class LoginService implements ILoginService {
     if (!foundUser) {
       // Keep unknown-account and wrong-password paths computationally similar.
       await bcrypt.compare(password, this.dummyPasswordHash);
+      await this.loginAttempts.assertNotLockedOut(email);
       await this.loginAttempts.recordFailure(email);
       throw new RpcUnauthorizedException('Invalid credentials');
     }
 
     // 2. Verify password
     const isPasswordValid = await bcrypt.compare(password, foundUser.password);
+    // Checked again now the slow compare is done: guesses sent in parallel all
+    // pass step 0 together, and must not learn the outcome once the account has
+    // locked in the meantime.
+    await this.loginAttempts.assertNotLockedOut(email);
     if (!isPasswordValid) {
       await this.loginAttempts.recordFailure(email);
       throw new RpcUnauthorizedException('Invalid credentials');
