@@ -29,12 +29,18 @@ import {
   ChangePasswordRequestDTO,
   MessageResponseDTO,
 } from '@app/contracts';
-import { CurrentUser, JwtAuthGuard } from '@app/common';
+import { CurrentUser, JwtAuthGuard, ThrottleByRefreshToken } from '@app/common';
 import { Throttle } from '@nestjs/throttler';
 
 // Tighter limits on credential-sensitive endpoints (per IP, per minute).
 const STRICT = { default: { limit: 5, ttl: 60_000 } };
-const LOGIN = { default: { limit: 10, ttl: 60_000 } };
+const REGISTER = { default: { limit: 10, ttl: 60_000 } };
+// Room for a whole class signing in from one school IP. Guessing one account's
+// password is stopped by the per-email lockout (LoginAttemptsService), not this.
+const LOGIN = { default: { limit: 60, ttl: 60_000 } };
+// Access tokens last 15 minutes, so a class that signs in together also renews
+// together: count each user, with a ceiling for the IP they share.
+const SESSION = { limit: 20, ipLimit: 120, ttl: 60_000 };
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -44,7 +50,7 @@ export class AuthController {
   ) {}
 
   @Post('register')
-  @Throttle(LOGIN)
+  @Throttle(REGISTER)
   @ApiOperation({ summary: 'Register a new user' })
   @ApiResponse({
     status: HttpStatus.CREATED,
@@ -88,7 +94,7 @@ export class AuthController {
 
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
-  @Throttle(STRICT)
+  @ThrottleByRefreshToken(SESSION)
   @ApiOperation({ summary: 'Refresh access token' })
   @ApiResponse({
     status: HttpStatus.OK,
@@ -107,7 +113,7 @@ export class AuthController {
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
-  @Throttle(STRICT)
+  @ThrottleByRefreshToken(SESSION)
   @ApiOperation({ summary: 'Logout user and invalidate refresh token' })
   @ApiResponse({
     status: HttpStatus.OK,
