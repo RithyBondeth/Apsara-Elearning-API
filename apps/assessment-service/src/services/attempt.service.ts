@@ -29,6 +29,7 @@ import {
   RpcNotFoundException,
 } from '@app/common';
 import { gradeAnswer, GradableQuestion } from './graders';
+import { orderOptions } from './option-order';
 import {
   PASS_THRESHOLD,
   grantXp,
@@ -106,9 +107,10 @@ export class AttemptService implements IAttemptService {
         order: q.order ?? 0,
         // NOTE: options intentionally exclude `isCorrect`, and `correctAnswer`
         // is never returned — only the renderable prompt derived from it.
-        options: options
-          .filter((o) => o.questionId === q.id)
-          .map((o) => ({ id: o.id, answer: o.answer })),
+        options: orderOptions(
+          options.filter((o) => o.questionId === q.id),
+          attempt.id,
+        ).map((o) => ({ id: o.id, answer: o.answer })),
         prompt: this.buildPrompt(q),
       })),
     });
@@ -266,6 +268,7 @@ export class AttemptService implements IAttemptService {
     }
 
     const review = this.buildReview(
+      attemptId,
       questions,
       optionsByQuestion,
       answerByQuestion,
@@ -447,7 +450,12 @@ export class AttemptService implements IAttemptService {
       earnedPoints,
       totalPoints: questions.reduce((sum, q) => sum + (q.points ?? 1), 0),
       needsReview,
-      review: this.buildReview(questions, optionsByQuestion, answerByQuestion),
+      review: this.buildReview(
+        attemptId,
+        questions,
+        optionsByQuestion,
+        answerByQuestion,
+      ),
     });
   }
 
@@ -504,6 +512,7 @@ export class AttemptService implements IAttemptService {
    * submitted attempt, so it can't be used to cheat.
    */
   private buildReview(
+    attemptId: string,
     questions: Awaited<
       ReturnType<AttemptService['loadAnswerKey']>
     >['questions'],
@@ -522,7 +531,11 @@ export class AttemptService implements IAttemptService {
           question: q.question,
           explanation: q.explanation ?? null,
           points: q.points ?? 1,
-          options: (optionsByQuestion.get(q.id) ?? []).map((o) => ({
+          // Same order the learner saw while answering.
+          options: orderOptions(
+            optionsByQuestion.get(q.id) ?? [],
+            attemptId,
+          ).map((o) => ({
             id: o.id,
             answer: o.answer,
             isCorrect: o.isCorrect ?? false,
