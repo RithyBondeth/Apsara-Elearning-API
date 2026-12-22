@@ -23,6 +23,7 @@ import { EARTH_SCIENCE_GRADE_12 } from './grade-12/earth-science/index.mjs';
 import { MORALITY_CIVICS_GRADE_12 } from './grade-12/morality-civics/index.mjs';
 import { HTML_FOR_BEGINNERS } from './programming/html/index.mjs';
 import { CSS_FOR_BEGINNERS } from './programming/css/index.mjs';
+import { GIT_AND_PUBLISHING } from './programming/git/index.mjs';
 import { JAVASCRIPT_FOR_BEGINNERS } from './programming/js/index.mjs';
 
 /** The authored Grade 12 curricula, in catalog order. */
@@ -50,6 +51,7 @@ export const PROGRAMMING_CURRICULA = [
   HTML_FOR_BEGINNERS,
   CSS_FOR_BEGINNERS,
   JAVASCRIPT_FOR_BEGINNERS,
+  GIT_AND_PUBLISHING,
 ];
 
 /** Every authored course, whichever track it is on. */
