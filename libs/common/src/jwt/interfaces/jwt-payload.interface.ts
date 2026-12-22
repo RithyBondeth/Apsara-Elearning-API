@@ -14,6 +14,7 @@ export interface IJWTPayload {
 export interface IRefreshTokenPayload {
   id: string;
   type: 'refresh';
+  jti?: string; // Absent on tokens issued before rotation became repeatable
   exp?: number;
   iat?: number;
 }

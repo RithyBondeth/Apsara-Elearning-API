@@ -63,6 +63,36 @@ describe('JwtService security boundaries', () => {
     ).rejects.toThrow();
   });
 
+  it('never issues the same refresh token twice, even within one second', async () => {
+    const [a, b] = await Promise.all([
+      service.generateRefreshToken('user-1'),
+      service.generateRefreshToken('user-1'),
+    ]);
+    expect(a).not.toBe(b);
+  });
+
+  it('derives one replacement per token, user and issue time', async () => {
+    const now = Math.floor(Date.now() / 1000);
+    const token = await service.deriveNextRefreshToken('old', 'user-1', now);
+
+    await expect(service.verifyRefreshToken(token)).resolves.toMatchObject({
+      id: 'user-1',
+      type: 'refresh',
+      iat: now,
+      exp: now + 7 * 86_400,
+    });
+    await expect(
+      service.deriveNextRefreshToken('old', 'user-1', now),
+    ).resolves.toBe(token);
+    for (const other of [
+      service.deriveNextRefreshToken('older', 'user-1', now),
+      service.deriveNextRefreshToken('old', 'user-2', now),
+      service.deriveNextRefreshToken('old', 'user-1', now + 1),
+    ]) {
+      await expect(other).resolves.not.toBe(token);
+    }
+  });
+
   it('rejects a refresh-shaped token signed with the access secret', async () => {
     const forged = await nestJwt.signAsync(
       { id: 'user-1', type: 'refresh' },
