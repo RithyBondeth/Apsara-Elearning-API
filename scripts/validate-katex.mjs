@@ -14,6 +14,8 @@ const { AUTHORED_CURRICULA } = await import('./content/catalog.mjs');
 function extractMath(text) {
   const found = [];
   if (typeof text !== 'string') return found;
+  // `$` in code is code: JavaScript lessons are full of ${name}.
+  text = text.replace(/```[\s\S]*?```|`[^`\n]*`/g, '');
 
   // Display first, so its inner $-free body isn't re-scanned as inline.
   const withoutDisplay = text.replace(/\$\$([\s\S]*?)\$\$/g, (_m, body) => {
