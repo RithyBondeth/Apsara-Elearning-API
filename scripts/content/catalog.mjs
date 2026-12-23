@@ -25,6 +25,7 @@ import { HTML_FOR_BEGINNERS } from './programming/html/index.mjs';
 import { CSS_FOR_BEGINNERS } from './programming/css/index.mjs';
 import { GIT_AND_PUBLISHING } from './programming/git/index.mjs';
 import { JAVASCRIPT_FOR_BEGINNERS } from './programming/js/index.mjs';
+import { REACT_FOR_BEGINNERS } from './programming/react/index.mjs';
 import { TAILWIND_FOR_BEGINNERS } from './programming/tailwind/index.mjs';
 
 /** The authored Grade 12 curricula, in catalog order. */
@@ -54,6 +55,7 @@ export const PROGRAMMING_CURRICULA = [
   JAVASCRIPT_FOR_BEGINNERS,
   GIT_AND_PUBLISHING,
   TAILWIND_FOR_BEGINNERS,
+  REACT_FOR_BEGINNERS,
 ];
 
 /** Every authored course, whichever track it is on. */
